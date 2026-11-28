@@ -1,0 +1,60 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>My First VR App</title>
+
+  <!-- Load A-Frame -->
+  <script src="https://aframe.io/releases/1.8.0/aframe.min.js"></script>
+</head>
+
+<body>
+
+  <a-scene>
+
+    <!-- https://polyhaven.com/a/goegap -->
+    <a-assets>
+      <img
+        id="environment"
+        src="Assets/desert-panorama.jpg">
+    </a-assets>
+
+    <!-- 360 degree environment -->
+    <a-sky src="#environment"></a-sky>
+
+    <!-- Camera -->
+    <a-camera position="0 0 0"></a-camera>
+
+    <a-assets>
+      <img id="dromedary-camel"
+          src="Assets/dromedary-camel.png">
+    </a-assets>
+
+    <!-- https://pngimg.com/image/23424 -->
+    <a-image
+      src="#dromedary-camel"
+      position="3 0 -6"
+      width="2"
+      height="2"
+      transparent="true">
+    </a-image>
+
+    <a-assets>
+      <img id="bactrian-camel"
+          src="Assets/bactrian-camel.png">
+    </a-assets>
+
+    <!-- https://pixabay.com/illustrations/camel-mammal-animal-hump-1987672/ -->
+    <a-image
+      src="#bactrian-camel"
+      position="6 0 -6"
+      width="2"
+      height="2"
+      transparent="true">
+    </a-image>
+
+  </a-scene>
+
+</body>
+</html>
