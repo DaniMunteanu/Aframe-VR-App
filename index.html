@@ -3,10 +3,266 @@
 <html>
 <head>
   <meta charset="UTF-8">
-  <title>My First VR App</title>
+  <title>Desert Animals Trivia</title>
 
   <!-- Load A-Frame -->
   <script src="https://aframe.io/releases/1.8.0/aframe.min.js"></script>
+
+  <script>
+    AFRAME.registerComponent('trivia-game', {
+
+      init: function () {
+
+        // Quiz questions
+        this.questions = [
+          {
+            question: 'How many humps does a dromedary camel have?',
+            answers: ['A. One hump', 'B. Two humps'],
+            correct: 0
+          },
+          {
+            question: 'Where do Bactrian camels naturally live?',
+            answers: ['A. Cold deserts', 'B. Tropical rainforests'],
+            correct: 0
+          },
+          {
+            question: 'What is the scientific name of the dromedary?',
+            answers: ['A. Camelus bactrianus', 'B. Camelus dromedarius'],
+            correct: 1
+          },
+          {
+            question: 'What is a camel hump mainly used for?',
+            answers: ['A. Storing fat', 'B. Storing water'],
+            correct: 0
+          }
+        ];
+
+        this.currentQuestion = 0;
+        this.locked = false;
+
+        this.started = false;
+        this.advanceTimer = null;
+
+        // Get interface elements
+        this.intro = this.el.querySelector('#trivia-intro');
+        this.quiz = this.el.querySelector('#trivia-questions');
+        this.questionText = this.el.querySelector('#trivia-question');
+        this.feedback = this.el.querySelector('#trivia-feedback');
+
+        this.answerA = this.el.querySelector('#answer-a');
+        this.answerB = this.el.querySelector('#answer-b');
+
+        this.answerALabel = this.el.querySelector('#answer-a-label');
+        this.answerBLabel = this.el.querySelector('#answer-b-label');
+
+        // Start button
+        this.startButton = this.el.querySelector('#start-button');
+
+        this.startButton.addEventListener('click', () => {
+
+          if (this.started) return;
+
+          this.started = true;
+
+          // Disable further clicks
+          this.startButton.classList.remove('clickable');
+
+          // Hide the introduction
+          this.intro.setAttribute('visible', false);
+
+          // Start the quiz
+          this.startQuiz();
+
+        });
+
+        // Answer buttons
+        this.answerA.addEventListener('click', () => {
+          this.checkAnswer(0);
+        });
+
+        this.answerB.addEventListener('click', () => {
+          this.checkAnswer(1);
+        });
+
+      },
+
+      startQuiz: function () {
+
+        this.currentQuestion = 0;
+        this.locked = false;
+
+        this.quiz.setAttribute('visible', true);
+
+        this.showQuestion();
+
+      },
+
+      showQuestion: function () {
+
+        const q = this.questions[this.currentQuestion];
+
+        this.locked = false;
+
+        this.questionText.setAttribute(
+          'value',
+          'Question ' + (this.currentQuestion + 1) +
+          '\n\n' + q.question
+        );
+        this.questionText.setAttribute('width', 2.2);
+        this.questionText.setAttribute('wrap-count', 32);
+        this.questionText.setAttribute('baseline', 'center');
+
+        this.answerALabel.setAttribute('value', q.answers[0]);
+        this.answerBLabel.setAttribute('value', q.answers[1]);
+
+        this.answerA.setAttribute('visible', true);
+        this.answerB.setAttribute('visible', true);
+
+        this.answerALabel.setAttribute('visible', true);
+        this.answerBLabel.setAttribute('visible', true);
+
+        this.feedback.setAttribute('value', '');
+
+        console.log('Showing question:', this.currentQuestion + 1);
+
+      },
+
+      checkAnswer: function (selected) {
+
+        if (!this.started || this.locked) return;
+
+        const q = this.questions[this.currentQuestion];
+
+        if (selected === q.correct) {
+
+          this.locked = true;
+
+          this.feedback.setAttribute('value', 'CORRECT!');
+          this.feedback.setAttribute('color', '#16803D');
+
+          console.log('Correct answer. Question:', this.currentQuestion + 1);
+
+          this.advanceTimer = setTimeout(() => {
+
+            this.currentQuestion++;
+
+            if (this.currentQuestion < this.questions.length) {
+
+              this.showQuestion();
+
+            } else {
+
+              this.showCompletion();
+
+            }
+
+          }, 1200);
+
+        } else {
+
+          this.feedback.setAttribute('value', 'WRONG!');
+          this.feedback.setAttribute('color', '#C62828');
+
+          console.log('Wrong answer. Try again!');
+
+        }
+
+      },
+
+      showCompletion: function () {
+
+        this.questionText.setAttribute(
+          'value',
+          'Congratulations!\n\nYou completed the camel trivia quiz!'
+        );
+
+        this.answerA.setAttribute('visible', false);
+        this.answerB.setAttribute('visible', false);
+
+        this.answerALabel.setAttribute('visible', false);
+        this.answerBLabel.setAttribute('visible', false);
+
+        this.feedback.setAttribute('value', 'QUIZ COMPLETED!');
+        this.feedback.setAttribute('color', '#16803D');
+      }
+
+    });
+
+    AFRAME.registerComponent('info-toggle', {
+
+      schema: {
+        target: {type: 'string'}
+      },
+
+      init: function () {
+
+        this.el.addEventListener('click', () => {
+
+          const panel = document.querySelector(
+            '#' + this.data.target
+          );
+
+          const isVisible =
+            panel.getAttribute('visible');
+
+          panel.setAttribute('visible', !isVisible);
+
+        });
+
+      }
+
+    });
+
+    AFRAME.registerComponent('info-close', {
+
+      schema: {
+        target: {type: 'string'}
+      },
+
+      init: function () {
+
+        this.el.addEventListener('click', () => {
+
+          const panel = document.querySelector(
+            '#' + this.data.target
+          );
+
+          panel.setAttribute('visible', false);
+
+        });
+
+      }
+
+    });
+
+    AFRAME.registerComponent('billboard', {
+
+      tick: function () {
+
+        const camera = this.el.sceneEl.camera;
+
+        if (!camera) return;
+
+        // Get the position of the information board
+        const boardPosition = new THREE.Vector3();
+
+        this.el.object3D.getWorldPosition(boardPosition);
+
+        // Get the position of the camera
+        const cameraPosition = new THREE.Vector3();
+
+        camera.getWorldPosition(cameraPosition);
+
+        // Keep the rotation horizontal
+        cameraPosition.y = boardPosition.y;
+
+        // Rotate the board towards the visitor
+        this.el.object3D.lookAt(cameraPosition);
+
+      }
+
+    });
+  </script>
 </head>
 
 <body>
@@ -24,35 +280,639 @@
     <a-sky src="#environment"></a-sky>
 
     <!-- Camera -->
-    <a-camera position="0 0 0"></a-camera>
+    <a-camera position="0 1.6 0"></a-camera>
 
-    <a-assets>
-      <img id="dromedary-camel"
-          src="Assets/dromedary-camel.png">
-    </a-assets>
+    <!-- Mouse interaction -->
+    <a-entity
+      cursor="rayOrigin: mouse"
+      raycaster="objects: .clickable">
+    </a-entity>
 
-    <!-- https://pngimg.com/image/23424 -->
-    <a-image
-      src="#dromedary-camel"
-      position="3 0 -6"
-      width="2"
-      height="2"
-      transparent="true">
-    </a-image>
+    <!-- VR controller interaction -->
+    <a-entity
+      laser-controls="hand: right"
+      raycaster="objects: .clickable">
+    </a-entity>
 
-    <a-assets>
-      <img id="bactrian-camel"
-          src="Assets/bactrian-camel.png">
-    </a-assets>
+    <!-- Dromedary camel -->
+    <a-entity position="0 0 -3">
 
-    <!-- https://pixabay.com/illustrations/camel-mammal-animal-hump-1987672/ -->
-    <a-image
-      src="#bactrian-camel"
-      position="6 0 -6"
-      width="2"
-      height="2"
-      transparent="true">
-    </a-image>
+      <!-- Billboard label -->
+      <a-entity position="0 2.5 0" billboard>
+        <a-text
+          value="Dromedary Camel"
+          position="0 0.15 0"
+          align="center"
+          color="#F5DEB3"
+          width="4"
+          font="https://cdn.aframe.io/fonts/DejaVu-sdf.fnt">
+        </a-text>
+
+        <a-text
+          value="Click to find out more"
+          position="0 -0.15 0"
+          align="center"
+          color="#FFFFFF"
+          width="3"
+          font="https://cdn.aframe.io/fonts/DejaVu-sdf.fnt">
+        </a-text>
+      </a-entity>
+
+      <!-- Camel image -->
+      <a-entity billboard>
+        <a-image
+          src="Assets/dromedary-camel.png"
+          position="0 1 0"
+          width="2"
+          height="2"
+          transparent="true"
+          class="clickable"
+          info-toggle="target: dromedary-info">
+        </a-image>
+
+        <!-- Circular marker beneath camel -->
+        <a-circle
+          position="0 0.02 -0.5"
+          rotation="-90 0 0"
+          radius="0.8"
+          color="#FFFFFF"
+          material="roughness: 1; metalness: 0">
+        </a-circle>
+      </a-entity>
+      
+      <!-- Museum information board -->
+      <a-entity
+        id="dromedary-info"
+        position="-2 1.5 2"
+        visible="false"
+        billboard>
+
+        <!-- Dark brown outer frame -->
+        <a-plane
+          width="2.3"
+          height="1.8"
+          color="#49301E">
+        </a-plane>
+
+        <!-- Sandstone inner panel -->
+        <a-plane
+          position="0 0 0.01"
+          width="2.18"
+          height="1.68"
+          color="#C9A879">
+        </a-plane>
+
+        <!-- Heading -->
+        <a-text
+          value="DROMEDARY CAMEL"
+          position="-0.95 0.75 0.03"
+          color="#54351F"
+          width="2"
+          align="left"
+          font="https://cdn.aframe.io/fonts/DejaVu-sdf.fnt"
+          wrap-count="25">
+        </a-text>
+
+        <!-- Decorative separator -->
+        <a-plane
+          position="-0.2 0.65 0.03"
+          width="1.5"
+          height="0.015"
+          color="#8B642F">
+        </a-plane>
+
+        <!-- Description -->
+        <a-text
+          value="Scientific name:\nCamelus dromedarius\n\nHumps: One\n\nHabitat: North Africa\nand the Middle East.\n\nSpecial feature:\nAdapted to hot, dry climates."
+          position="-0.95 0 0.03"
+          color="#382719"
+          width="1.9"
+          align="left"
+          wrap-count="35"
+          line-height="48"
+          font="https://cdn.aframe.io/fonts/DejaVu-sdf.fnt">
+        </a-text>
+
+        <!-- Close button -->
+        <a-plane
+          position="0.94 0.75 0.04"
+          width="0.25"
+          height="0.2"
+          color="#75452B"
+          class="clickable"
+          info-close="target: dromedary-info">
+        </a-plane>
+
+        <a-text
+          value="X"
+          position="0.94 0.75 0.05"
+          align="center"
+          color="#FFFFFF"
+          width="2"
+          font="https://cdn.aframe.io/fonts/DejaVu-sdf.fnt">
+        </a-text>
+
+      </a-entity>
+
+    </a-entity>
+
+    <!-- Bactrian camel -->
+    <a-entity position="-3 0 2">
+
+      <!-- Billboard label -->
+      <a-entity position="0 2.5 0" billboard>
+        <a-text
+          value="Bactrian Camel"
+          position="0 0.15 0"
+          align="center"
+          color="#F5DEB3"
+          width="4"
+          font="https://cdn.aframe.io/fonts/DejaVu-sdf.fnt">
+        </a-text>
+
+        <a-text
+          value="Click to find out more"
+          position="0 -0.15 0"
+          align="center"
+          color="#FFFFFF"
+          width="3"
+          font="https://cdn.aframe.io/fonts/DejaVu-sdf.fnt">
+        </a-text>
+      </a-entity>
+
+      <!-- Camel image -->
+      <a-entity billboard>
+        <a-image
+          src="Assets/bactrian-camel.png"
+          position="0 1 0"
+          width="2"
+          height="2"
+          transparent="true"
+          class="clickable"
+          info-toggle="target: bactrian-info">
+        </a-image>
+
+        <!-- Circular marker beneath camel -->
+        <a-circle
+          position="0.25 0.02 -0.5"
+          rotation="-90 0 0"
+          radius="0.8"
+          color="#FFFFFF"
+          material="roughness: 1; metalness: 0">
+        </a-circle>
+      </a-entity>
+
+      <!-- Museum information board -->
+      <a-entity
+        id="bactrian-info"
+        position="0 1.5 3"
+        visible="false"
+        billboard>
+
+        <!-- Dark brown outer frame -->
+        <a-plane
+          width="2.3"
+          height="1.8"
+          color="#49301E">
+        </a-plane>
+
+        <!-- Sandstone inner panel -->
+        <a-plane
+          position="0 0 0.01"
+          width="2.18"
+          height="1.68"
+          color="#C9A879">
+        </a-plane>
+
+        <!-- Heading -->
+        <a-text
+          value="BACTRIAN CAMEL"
+          position="-0.95 0.75 0.03"
+          color="#54351F"
+          width="2"
+          align="left"
+          font="https://cdn.aframe.io/fonts/DejaVu-sdf.fnt"
+          wrap-count="25">
+        </a-text>
+
+        <!-- Decorative separator -->
+        <a-plane
+          position="-0.2 0.65 0.03"
+          width="1.5"
+          height="0.015"
+          color="#8B642F">
+        </a-plane>
+
+        <!-- Description -->
+        <a-text
+          value="Scientific name:\nCamelus bactrianus\n\nHumps: Two\n\nHabitat: Central Asia\n\nSpecial feature:\nAdapted to cold, harsh climates."
+          position="-0.95 0 0.03"
+          color="#382719"
+          width="1.9"
+          align="left"
+          wrap-count="35"
+          line-height="48"
+          font="https://cdn.aframe.io/fonts/DejaVu-sdf.fnt">
+        </a-text>
+
+        <!-- Close button -->
+        <a-plane
+          position="0.94 0.75 0.04"
+          width="0.25"
+          height="0.2"
+          color="#75452B"
+          class="clickable"
+          info-close="target: bactrian-info">
+        </a-plane>
+
+        <a-text
+          value="X"
+          position="0.94 0.75 0.05"
+          align="center"
+          color="#FFFFFF"
+          width="2"
+          font="https://cdn.aframe.io/fonts/DejaVu-sdf.fnt">
+        </a-text>
+
+      </a-entity>
+
+    </a-entity>
+
+    <!-- Fennec fox -->
+    <a-entity position="0 0 6">
+
+      <!-- Billboard label -->
+      <a-entity position="0 2.5 0" billboard>
+        <a-text
+          value="Fennec Fox"
+          position="0 0.15 0"
+          align="center"
+          color="#F5DEB3"
+          width="4"
+          font="https://cdn.aframe.io/fonts/DejaVu-sdf.fnt">
+        </a-text>
+
+        <a-text
+          value="Click to find out more"
+          position="0 -0.15 0"
+          align="center"
+          color="#FFFFFF"
+          width="3"
+          font="https://cdn.aframe.io/fonts/DejaVu-sdf.fnt">
+        </a-text>
+      </a-entity>
+
+      <!-- Fennec fox image -->
+      <a-entity billboard>
+        <a-image
+          src="Assets/fennec-fox.png"
+          position="0 1 0"
+          width="2"
+          height="2"
+          transparent="true"
+          class="clickable"
+          info-toggle="target: fennec-fox-info">
+        </a-image>
+
+        <!-- Circular marker beneath fennec fox -->
+        <a-circle
+          position="0.25 0.02 -0.5"
+          rotation="-90 0 0"
+          radius="0.8"
+          color="#FFFFFF"
+          material="roughness: 1; metalness: 0">
+        </a-circle>
+      </a-entity>
+
+      <!-- Museum information board -->
+      <a-entity
+        id="fennec-fox-info"
+        position="3 1.5 0"
+        visible="false"
+        billboard>
+
+        <!-- Dark brown outer frame -->
+        <a-plane
+          width="2.3"
+          height="1.8"
+          color="#49301E">
+        </a-plane>
+
+        <!-- Sandstone inner panel -->
+        <a-plane
+          position="0 0 0.01"
+          width="2.18"
+          height="1.68"
+          color="#C9A879">
+        </a-plane>
+
+        <!-- Heading -->
+        <a-text
+          value="FENNEC FOX"
+          position="-0.95 0.75 0.03"
+          color="#54351F"
+          width="2"
+          align="left"
+          font="https://cdn.aframe.io/fonts/DejaVu-sdf.fnt"
+          wrap-count="25">
+        </a-text>
+
+        <!-- Decorative separator -->
+        <a-plane
+          position="-0.2 0.65 0.03"
+          width="1.5"
+          height="0.015"
+          color="#8B642F">
+        </a-plane>
+
+        <!-- Description -->
+        <a-text
+          value="Scientific name:\nVulpes zerda\n\nHumps: None\n\nHabitat: Desert regions of North Africa and the Middle East\n\nSpecial feature:\nSmall size and large ears for heat dissipation."
+          position="-0.95 0 0.03"
+          color="#382719"
+          width="1.9"
+          align="left"
+          wrap-count="35"
+          line-height="48"
+          font="https://cdn.aframe.io/fonts/DejaVu-sdf.fnt">
+        </a-text>
+
+        <!-- Close button -->
+        <a-plane
+          position="0.94 0.75 0.04"
+          width="0.25"
+          height="0.2"
+          color="#75452B"
+          class="clickable"
+          info-close="target: fennec-fox-info">
+        </a-plane>
+
+        <a-text
+          value="X"
+          position="0.94 0.75 0.05"
+          align="center"
+          color="#FFFFFF"
+          width="2"
+          font="https://cdn.aframe.io/fonts/DejaVu-sdf.fnt">
+        </a-text>
+
+      </a-entity>
+
+    </a-entity>
+
+    <!-- Ostrich -->
+    <a-entity position="6 0 2">
+
+      <!-- Billboard label -->
+      <a-entity position="0 2.5 0" billboard>
+        <a-text
+          value="Ostrich"
+          position="0 0.15 0"
+          align="center"
+          color="#F5DEB3"
+          width="4"
+          font="https://cdn.aframe.io/fonts/DejaVu-sdf.fnt">
+        </a-text>
+
+        <a-text
+          value="Click to find out more"
+          position="0 -0.15 0"
+          align="center"
+          color="#FFFFFF"
+          width="3"
+          font="https://cdn.aframe.io/fonts/DejaVu-sdf.fnt">
+        </a-text>
+      </a-entity>
+
+      <!-- Ostrich image -->
+      <a-entity billboard>
+        <a-image
+          src="Assets/ostrich.png"
+          position="0 1 0"
+          width="2"
+          height="2"
+          transparent="true"
+          class="clickable"
+          info-toggle="target: ostrich-info">
+        </a-image>
+
+        <!-- Circular marker beneath ostrich -->
+        <a-circle
+          position="0.25 0.02 -0.5"
+          rotation="-90 0 0"
+          radius="0.8"
+          color="#FFFFFF"
+          material="roughness: 1; metalness: 0">
+        </a-circle>
+      </a-entity>
+
+      <!-- Museum information board -->
+      <a-entity
+        id="ostrich-info"
+        position="0 1.5 -3"
+        visible="false"
+        billboard>
+
+        <!-- Dark brown outer frame -->
+        <a-plane
+          width="2.3"
+          height="1.8"
+          color="#49301E">
+        </a-plane>
+
+        <!-- Sandstone inner panel -->
+        <a-plane
+          position="0 0 0.01"
+          width="2.18"
+          height="1.68"
+          color="#C9A879">
+        </a-plane>
+
+        <!-- Heading -->
+        <a-text
+          value="OSTRICH"
+          position="-0.95 0.75 0.03"
+          color="#54351F"
+          width="2"
+          align="left"
+          font="https://cdn.aframe.io/fonts/DejaVu-sdf.fnt"
+          wrap-count="25">
+        </a-text>
+
+        <!-- Decorative separator -->
+        <a-plane
+          position="-0.2 0.65 0.03"
+          width="1.5"
+          height="0.015"
+          color="#8B642F">
+        </a-plane>
+
+        <!-- Description -->
+        <a-text
+          value="Scientific name:\nStruthio camelus\n\nHumps: None\n\nHabitat: Africa\n\nSpecial feature:\nFast runner, large eyes."
+          position="-0.95 0 0.03"
+          color="#382719"
+          width="1.9"
+          align="left"
+          wrap-count="35"
+          line-height="48"
+          font="https://cdn.aframe.io/fonts/DejaVu-sdf.fnt">
+        </a-text>
+
+        <!-- Close button -->
+        <a-plane
+          position="0.94 0.75 0.04"
+          width="0.25"
+          height="0.2"
+          color="#75452B"
+          class="clickable"
+          info-close="target: ostrich-info">
+        </a-plane>
+
+        <a-text
+          value="X"
+          position="0.94 0.75 0.05"
+          align="center"
+          color="#FFFFFF"
+          width="2"
+          font="https://cdn.aframe.io/fonts/DejaVu-sdf.fnt">
+        </a-text>
+
+      </a-entity>
+
+    </a-entity>
+
+    <!-- TRIVIA EXHIBIT -->
+    <a-entity
+      id="trivia-board"
+      position="4 1.5 -4"
+      trivia-game
+      billboard>
+
+      <!-- Outer dark brown frame -->
+      <a-plane
+        width="3.3"
+        height="2.5"
+        color="#49301E">
+      </a-plane>
+
+      <!-- Sandstone background -->
+      <a-plane
+        position="0 0 0.01"
+        width="3.15"
+        height="2.35"
+        color="#C9A879">
+      </a-plane>
+
+
+      <!-- INITIAL TRIVIA BUTTON -->
+      <a-entity
+        id="trivia-intro"
+        position="0 0 0.03">
+
+        <!-- Trivia heading -->
+        <a-text
+          value="Desert Animals Trivia"
+          position="0 0.35 0.02"
+          align="center"
+          color="#54351F"
+          font="https://cdn.aframe.io/fonts/DejaVu-sdf.fnt"
+          width="5">
+        </a-text>
+
+        <!-- Start button background -->
+        <a-plane
+          id="start-button"
+          position="0 -0.15 0.02"
+          width="1.8"
+          height="0.55"
+          color="#75452B"
+          class="clickable">
+        </a-plane>
+
+        <!-- Start button text -->
+        <a-text
+          value="START QUIZ"
+          position="0 -0.15 0.04"
+          align="center"
+          color="#FFFFFF"
+          width="3"
+          font="https://cdn.aframe.io/fonts/DejaVu-sdf.fnt">
+        </a-text>
+
+      </a-entity>
+
+
+
+      <!-- QUIZ INTERFACE -->
+      <a-entity
+        id="trivia-questions"
+        visible="false">
+
+        <!-- Feedback above the question -->
+        <a-text
+          id="trivia-feedback"
+          value=""
+          position="0 0.9 0.04"
+          align="center"
+          color="#16803D"
+          width="5"
+          font="https://cdn.aframe.io/fonts/DejaVu-sdf.fnt">
+        </a-text>
+
+        <!-- Question -->
+        <a-text
+          id="trivia-question"
+          value="Question"
+          position="-1.35 0.55 0.04"
+          align="left"
+          color="#382719"
+          width="4.3"
+          font="https://cdn.aframe.io/fonts/DejaVu-sdf.fnt"
+          wrap-count="38">
+        </a-text>
+
+        <!-- Answer A -->
+        <a-plane
+          id="answer-a"
+          class="clickable"
+          position="0 -0.35 0.04"
+          width="2.7"
+          height="0.45"
+          color="#75452B">
+        </a-plane>
+
+        <a-text
+          id="answer-a-label"
+          value="Answer A"
+          position="-1.2 -0.35 0.06"
+          color="#FFFFFF"
+          width="3.5"
+          font="https://cdn.aframe.io/fonts/DejaVu-sdf.fnt">
+        </a-text>
+
+        <!-- Answer B -->
+        <a-plane
+          id="answer-b"
+          class="clickable"
+          position="0 -0.9 0.04"
+          width="2.7"
+          height="0.45"
+          color="#75452B">
+        </a-plane>
+
+        <a-text
+          id="answer-b-label"
+          value="Answer B"
+          position="-1.2 -0.9 0.06"
+          color="#FFFFFF"
+          width="3.5"
+          font="https://cdn.aframe.io/fonts/DejaVu-sdf.fnt">
+        </a-text>
+
+      </a-entity>
+
+    </a-entity>
 
   </a-scene>
 
