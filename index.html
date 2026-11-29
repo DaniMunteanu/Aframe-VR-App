@@ -9,6 +9,18 @@
   <script src="https://aframe.io/releases/1.8.0/aframe.min.js"></script>
 
   <script>
+    AFRAME.registerComponent('open-link', {
+      schema: {
+        href: { type: 'string' }
+      },
+
+      init: function () {
+        this.el.addEventListener('click', () => {
+          window.open(this.data.href, '_blank');
+        });
+      }
+    });
+
     AFRAME.registerComponent('trivia-game', {
 
       init: function () {
@@ -16,25 +28,26 @@
         // Quiz questions
         this.questions = [
           {
-            question: 'How many humps does a dromedary camel have?',
-            answers: ['A. One hump', 'B. Two humps'],
-            correct: 0
-          },
-          {
-            question: 'Where do Bactrian camels naturally live?',
-            answers: ['A. Cold deserts', 'B. Tropical rainforests'],
-            correct: 0
-          },
-          {
-            question: 'What is the scientific name of the dromedary?',
-            answers: ['A. Camelus bactrianus', 'B. Camelus dromedarius'],
-            correct: 1
-          },
-          {
             question: 'What is a camel hump mainly used for?',
             answers: ['A. Storing fat', 'B. Storing water'],
             correct: 0
+          },
+          {
+            question: 'How many humps does a bactrian camel have?',
+            answers: ['A. 1', 'B. 2'],
+            correct: 1
+          },
+          {
+            question: 'When do fennec foxes hunt?',
+            answers: ['A. During the day', 'B. At night'],
+            correct: 1
+          },
+          {
+            question: 'What is the habitat of the ostrich?',
+            answers: ['A. Western China', 'B. Sub-Saharan Africa'],
+            correct: 1
           }
+          
         ];
 
         this.currentQuestion = 0;
@@ -383,15 +396,37 @@
 
         <!-- Description -->
         <a-text
-          value="Scientific name:\nCamelus dromedarius\n\nHumps: One\n\nHabitat: North Africa\nand the Middle East.\n\nSpecial feature:\nAdapted to hot, dry climates."
+          value="Class: Mammal\n\nHabitat: arid regions of\nMiddle East, Africa and India.\n\nSpecial features:\nlong-curved neck, deep-narrow chest, and a single hump. The hump is composed of fat bound together by fibrous tissue, acting as food storage in times of need."
           position="-0.95 0 0.03"
           color="#382719"
           width="1.9"
           align="left"
           wrap-count="35"
-          line-height="48"
+          line-height="38"
           font="https://cdn.aframe.io/fonts/DejaVu-sdf.fnt">
         </a-text>
+
+        <!-- Link to information source -->
+         <a-entity position="0 -1 0.05">
+          <a-plane
+            width="2.8"
+            height="0.4"
+            color="#C69A62"
+            opacity="0"
+            transparent="true"
+            class="clickable"
+            open-link="href: https://animaldiversity.org/accounts/Camelus_dromedarius/">
+          </a-plane>
+
+          <a-text
+            value="Read more about this species (link here)"
+            position="0 0 0.02"
+            align="center"
+            color="#FFFFFF"
+            font="https://cdn.aframe.io/fonts/DejaVu-sdf.fnt"
+            width="2.6">
+          </a-text>
+        </a-entity>
 
         <!-- Close button -->
         <a-plane
@@ -505,15 +540,37 @@
 
         <!-- Description -->
         <a-text
-          value="Scientific name:\nCamelus bactrianus\n\nHumps: Two\n\nHabitat: Central Asia\n\nSpecial feature:\nAdapted to cold, harsh climates."
+          value="Class: Mammal\n\nHabitat: central Asia and western China\n\nSpecial features:\ntwo humps on their backs. Bactrian camels have a double row of long eyelashes that block harsh winds that often blow sand and dust into the camels' eyes."
           position="-0.95 0 0.03"
           color="#382719"
           width="1.9"
           align="left"
           wrap-count="35"
-          line-height="48"
+          line-height="38"
           font="https://cdn.aframe.io/fonts/DejaVu-sdf.fnt">
         </a-text>
+
+        <!-- Link to information source -->
+         <a-entity position="0 -1 0.05">
+          <a-plane
+            width="2.8"
+            height="0.4"
+            color="#C69A62"
+            opacity="0"
+            transparent="true"
+            class="clickable"
+            open-link="href: https://animaldiversity.org/accounts/Camelus_bactrianus/">
+          </a-plane>
+
+          <a-text
+            value="Read more about this species (link here)"
+            position="0 0 0.02"
+            align="center"
+            color="#FFFFFF"
+            font="https://cdn.aframe.io/fonts/DejaVu-sdf.fnt"
+            width="2.6">
+          </a-text>
+        </a-entity>
 
         <!-- Close button -->
         <a-plane
@@ -627,15 +684,37 @@
 
         <!-- Description -->
         <a-text
-          value="Scientific name:\nVulpes zerda\n\nHumps: None\n\nHabitat: Desert regions of North Africa and the Middle East\n\nSpecial feature:\nSmall size and large ears for heat dissipation."
+          value="Class: Mammal\n\nHabitat: central Sahara, northern Morocco\nnorthern Nigeria and Chad\n\nSpecial features:\nNocturnal hunters. Massive in proportion to the skull, the large, 15 cm long ears are used both to dissipate heat and to locate prey moving under the sand."
           position="-0.95 0 0.03"
           color="#382719"
           width="1.9"
           align="left"
           wrap-count="35"
-          line-height="48"
+          line-height="38"
           font="https://cdn.aframe.io/fonts/DejaVu-sdf.fnt">
         </a-text>
+
+        <!-- Link to information source -->
+         <a-entity position="0 -1 0.05">
+          <a-plane
+            width="2.8"
+            height="0.4"
+            color="#C69A62"
+            opacity="0"
+            transparent="true"
+            class="clickable"
+            open-link="href: https://animaldiversity.org/accounts/Vulpes_zerda/">
+          </a-plane>
+
+          <a-text
+            value="Read more about this species (link here)"
+            position="0 0 0.02"
+            align="center"
+            color="#FFFFFF"
+            font="https://cdn.aframe.io/fonts/DejaVu-sdf.fnt"
+            width="2.6">
+          </a-text>
+        </a-entity>
 
         <!-- Close button -->
         <a-plane
@@ -749,15 +828,37 @@
 
         <!-- Description -->
         <a-text
-          value="Scientific name:\nStruthio camelus\n\nHumps: None\n\nHabitat: Africa\n\nSpecial feature:\nFast runner, large eyes."
+          value="Class: Bird\n\nHabitat: sub-Saharan Africa.\n\nSpecial features:\nSometimes, in order to escape detection, ostriches may lie on the ground with their necks outstretched. This peculiar behavior probably gave rise to the myth that ostriches bury their heads in the ground."
           position="-0.95 0 0.03"
           color="#382719"
           width="1.9"
           align="left"
           wrap-count="35"
-          line-height="48"
+          line-height="38"
           font="https://cdn.aframe.io/fonts/DejaVu-sdf.fnt">
         </a-text>
+
+        <!-- Link to information source -->
+         <a-entity position="0 -1 0.05">
+          <a-plane
+            width="2.8"
+            height="0.4"
+            color="#C69A62"
+            opacity="0"
+            transparent="true"
+            class="clickable"
+            open-link="href: https://animaldiversity.org/accounts/Struthio_camelus/">
+          </a-plane>
+
+          <a-text
+            value="Read more about this species (link here)"
+            position="0 0 0.02"
+            align="center"
+            color="#FFFFFF"
+            font="https://cdn.aframe.io/fonts/DejaVu-sdf.fnt"
+            width="2.6">
+          </a-text>
+        </a-entity>
 
         <!-- Close button -->
         <a-plane
